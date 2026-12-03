@@ -56,11 +56,35 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.automation_webhooks : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.automation_webhooks : (
         length(v.name) > 0
       )
     ])
     error_message = "must not be empty"
   }
-  # Note: 5 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  validation {
+    condition = alltrue([
+      for k, v in var.automation_webhooks : (
+        can(regex("^[0-9a-zA-Z][-0-9a-zA-Z]{4,48}[0-9a-zA-Z]$", v.automation_account_name))
+      )
+    ])
+    error_message = "The account name must start with a letter or number.  The account name can contain letters, numbers, and dashes. The final character must be a letter or a number. The account name length must be from 6 to 50 characters."
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.automation_webhooks : (
+        can(regex("^[0-9a-zA-Z][-_0-9a-zA-Z]{0,62}$", v.runbook_name))
+      )
+    ])
+    error_message = "The name can contain only letters, numbers, underscores and dashes. The name must begin with a letter. The name must be less than 64 characters."
+  }
+  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
