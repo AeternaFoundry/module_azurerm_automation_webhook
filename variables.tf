@@ -12,8 +12,13 @@ Optional:
     - parameters
     - run_on_worker_group
     - uri
-    - uri_key_vault_id (alternative to uri - read from Key Vault instead)
-    - uri_key_vault_secret_name (alternative to uri - read from Key Vault instead)
+    - uri_key_vault_id (with uri_key_vault_secret_name, reads uri from Key Vault instead)
+    - uri_key_vault_secret_name (with uri_key_vault_id, reads uri from Key Vault instead)
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
 EOT
 
   type = map(object({
@@ -28,6 +33,12 @@ EOT
     uri                       = optional(string)
     uri_key_vault_id          = optional(string)
     uri_key_vault_secret_name = optional(string)
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
+    }))
   }))
   validation {
     condition = alltrue([

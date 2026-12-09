@@ -15,5 +15,15 @@ resource "azurerm_automation_webhook" "automation_webhooks" {
   parameters              = each.value.parameters
   run_on_worker_group     = each.value.run_on_worker_group
   uri                     = each.value.uri != null ? each.value.uri : try(data.azurerm_key_vault_secret.uri[each.key].value, null)
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 
