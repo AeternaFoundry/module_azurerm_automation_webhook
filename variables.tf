@@ -43,6 +43,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.automation_webhooks : (
+        (v.uri_key_vault_id == null) == (v.uri_key_vault_secret_name == null)
+      )
+    ])
+    error_message = "must set both uri_key_vault_id and uri_key_vault_secret_name, or neither"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.automation_webhooks : (
         length(v.resource_group_name) <= 90
       )
     ])
